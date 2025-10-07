@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Google News RSS 爬蟲</title>
+</head>
+<body>
+    <h2>📰 Google News 關鍵字爬蟲（繁中／英文）</h2>
+
+    <form method="POST">
+        <label>搜尋關鍵字：</label>
+        <input type="text" name="keyword" value="{{ keyword }}" required>
+        <br><br>
+
+        <label>（可選）標題需包含：</label>
+        <input type="text" name="filter" value="{{ filter_word }}">
+        <br><br>
+
+        <label>語言：</label>
+        <select name="language">
+            <option value="zh" {% if language == 'zh' %}selected{% endif %}>繁體中文</option>
+            <option value="en" {% if language == 'en' %}selected{% endif %}>英文</option>
+        </select>
+        <br><br>
+
+        <button type="submit">開始搜尋</button>
+    </form>
+
+    {% if error %}
+        <p style="color:red;">{{ error }}</p>
+    {% endif %}
+
+    {% if results %}
+        <h3>搜尋結果（共 {{ results|length }} 筆，依時間由新到舊排列）：</h3>
+        <table border="1" cellpadding="8" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>新聞標題</th>
+                    <th>發佈時間</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for title, link, published in results %}
+                <tr>
+                    <td><a href="{{ link }}" target="_blank">{{ title }}</a></td>
+                    <td>{{ published }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% elif request.method == 'POST' and not results and not error %}
+        <p>❌ 沒有找到符合條件的新聞。</p>
+    {% endif %}
+</body>
+</html>
